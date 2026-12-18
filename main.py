@@ -13,14 +13,25 @@ from google import genai
 from google.genai import types
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("flask_secret_key", "fallback_dev_key")
 
 # تحديد الحد الأقصى لحجم البيانات المسموح به بـ 32 ميغابايت
 app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024
 
+# إعداد متغيرات البيئة (يدعم الحروف الصغيرة والكبيرة مع إزالة الفراغات)
+app.secret_key = (
+    os.environ.get("flask_secret_key")
+    or os.environ.get("FLASK_SECRET_KEY")
+    or os.environ.get("SECRET_KEY")
+    or "fallback_dev_key"
+).strip()
+
+supabase_url = (os.environ.get("supabase_url") or os.environ.get("SUPABASE_URL") or "").strip()
+supabase_key = (os.environ.get("supabase_key") or os.environ.get("SUPABASE_KEY") or "").strip()
+gemini_api_key = (os.environ.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY") or "").strip()
+
 # إعداد Supabase و Gemini
-supabase = create_client(os.environ.get("supabase_url"), os.environ.get("supabase_key"))
-client = genai.Client(api_key=os.environ.get("gemini_api_key"))
+supabase = create_client(supabase_url, supabase_key)
+client = genai.Client(api_key=gemini_api_key)
 
 # --- المعالج التلقائي للعملة ---
 @app.context_processor
