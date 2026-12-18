@@ -244,6 +244,9 @@ def admin():
                 map_url = request.form.get('map_url')
                 telegram_token = request.form.get('telegram_token')
                 telegram_chat_id = request.form.get('telegram_chat_id')
+                payment_ccp = request.form.get('payment_ccp', '').strip()
+                payment_key = request.form.get('payment_key', '').strip()
+                payment_holder = request.form.get('payment_holder', '').strip()
 
                 supabase.table('site_settings').upsert([
                     {'key': 'phone', 'value': phone},
@@ -251,7 +254,10 @@ def admin():
                     {'key': 'email', 'value': email},
                     {'key': 'map_url', 'value': map_url},
                     {'key': 'telegram_token', 'value': telegram_token},
-                    {'key': 'telegram_chat_id', 'value': telegram_chat_id}
+                    {'key': 'telegram_chat_id', 'value': telegram_chat_id},
+                    {'key': 'payment_ccp', 'value': payment_ccp},
+                    {'key': 'payment_key', 'value': payment_key},
+                    {'key': 'payment_holder', 'value': payment_holder},
                 ], on_conflict='key').execute()
 
                 msg = "تم حفظ التعديلات بنجاح!"
