@@ -28,6 +28,13 @@
         input, select, textarea { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; background: #fafafa; }
         input:focus, select:focus { border-color: var(--primary-color); outline: none; background: #fff; }
 
+        .payment-box { background: #fffbeb; border: 1px solid #fcd34d; padding: 16px; border-radius: 10px; margin-bottom: 20px; text-align: right; }
+        .payment-box[dir="rtl"] { direction: rtl; }
+        .payment-title { font-weight: 800; color: #92400e; margin-bottom: 8px; font-size: 15px; }
+        .payment-line { font-size: 14px; color: #2d2d2d; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .copy-btn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .copy-btn:hover { background: #fde68a; }
+
         .delivery-options { display: flex; gap: 15px; margin-bottom: 20px; }
         .delivery-card { flex: 1; border: 2px solid #eee; padding: 15px; border-radius: 8px; cursor: pointer; text-align: center; transition: 0.2s; background: #fafafa; }
         .delivery-card.active { border-color: var(--primary-color); background: #fff5f4; }
@@ -40,7 +47,7 @@
 
         .btn-submit { display: block; width: 100%; background: var(--primary-color); color: white; padding: 15px; border: none; border-radius: 8px; font-size: 16px; font-weight: 800; cursor: pointer; transition: 0.2s; text-align: center; }
         .btn-submit:hover { background: #d45b4e; }
-        
+
         .back-link { display: block; text-align: center; margin-top: 15px; color: var(--dark-color); text-decoration: none; font-size: 14px; font-weight: 600; }
         .back-link:hover { text-decoration: underline; }
 
@@ -53,8 +60,8 @@
 
     <div class="checkout-container">
         <h1>Validation de votre <span>Inscription</span></h1>
-        
-        <form action="/submit-souhila-order" method="POST" id="checkoutForm">
+
+        <form action="/submit-souhila-order" method="POST" enctype="multipart/form-data" id="checkoutForm">
             <!-- بيانات مخفية لإرسال معلومات الدورة والطلب -->
             <input type="hidden" name="country" value="algeria">
             <input type="hidden" name="delivery_type" id="delivery_type_input" value="home">
@@ -66,6 +73,22 @@
                 <label style="color: var(--primary-color); margin-bottom: 5px;">الدورة التدريبية المختارة:</label>
                 <div style="font-size: 16px; font-weight: 800; color: var(--dark-color);">{{ course.title }}</div>
                 <div style="font-size: 14px; color: #666; margin-top: 5px;">السعر: <strong>{{ course.price }} DA</strong></div>
+            </div>
+
+            <!-- معلومات الدفع البريدي (CCP / BaridiMob) -->
+            <div class="payment-box" dir="rtl">
+                <div class="payment-title">معلومات الدفع (CCP / BaridiMob)</div>
+                <div class="payment-line">
+                    <span>رقم الحساب: <strong id="ccp_account">{{ payment_ccp or '007999990012345678' }}</strong></span>
+                    <button type="button" class="copy-btn" onclick="copyText('ccp_account')">نسخ الرقم</button>
+                </div>
+                <div class="payment-line">
+                    <span>المفتاح (Clé): <strong id="ccp_key">{{ payment_key or '42' }}</strong></span>
+                    <button type="button" class="copy-btn" onclick="copyText('ccp_key')">نسخ المفتاح</button>
+                </div>
+                <div class="payment-line">
+                    <span>الاسم: <strong>{{ payment_holder or 'سهيلة' }}</strong></span>
+                </div>
             </div>
 
             <div class="form-group">
@@ -111,6 +134,19 @@
                 </div>
             </div>
 
+            <!-- تصوير أو رفع وصل الدفع -->
+            <div class="form-group" dir="rtl" style="text-align: right;">
+                <label>صورة وصل الدفع (من المعرض أو الكاميرا):</label>
+                <input
+                    type="file"
+                    name="receipt"
+                    accept="image/*"
+                    capture="environment"
+                    required
+                    style="background: #fff;"
+                >
+            </div>
+
             <div class="summary-box">
                 <div class="summary-row">
                     <span>سعر الدورة:</span>
@@ -126,7 +162,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn-submit">تأكيد الحجز الآن</button>
+            <button type="submit" class="btn-submit">تأكيد الحجز وإرسال الوصل</button>
             <a href="/souhila" class="back-link">العودة إلى الرئيسية</a>
         </form>
     </div>
@@ -139,15 +175,15 @@
         function setDeliveryType(type) {
             currentDeliveryType = type;
             document.getElementById('delivery_type_input').value = type;
-            
+
             const cards = document.querySelectorAll('.delivery-card');
             cards.forEach(c => {
                 c.style.borderColor = '#eee';
                 c.style.background = '#fafafa';
                 c.classList.remove('active');
             });
-            
-            if(type === 'home') {
+
+            if (type === 'home') {
                 cards[0].style.borderColor = 'var(--primary-color)';
                 cards[0].style.background = '#fff5f4';
                 cards[0].classList.add('active');
@@ -162,11 +198,11 @@
         function updateDeliveryRate() {
             const select = document.getElementById('wilayaSelect');
             const selectedOption = select.options[select.selectedIndex];
-            
-            if(selectedOption && selectedOption.value) {
+
+            if (selectedOption && selectedOption.value) {
                 const homePrice = parseFloat(selectedOption.getAttribute('data-home')) || 0;
                 const officePrice = parseFloat(selectedOption.getAttribute('data-office')) || 0;
-                
+
                 document.getElementById('homePriceDisplay').innerText = homePrice + ' DA';
                 document.getElementById('officePriceDisplay').innerText = officePrice + ' DA';
 
@@ -183,6 +219,15 @@
             document.getElementById('deliveryPriceText').innerText = currentDeliveryPrice + ' DA';
             const total = baseCoursePrice + currentDeliveryPrice;
             document.getElementById('totalPriceText').innerText = total + ' DA';
+        }
+
+        function copyText(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const text = el.innerText.trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
         }
     </script>
 </body>
