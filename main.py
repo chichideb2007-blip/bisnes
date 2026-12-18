@@ -127,6 +127,15 @@ def get_products_by_shop_name(shop_name):
     except Exception as e:
         return []
 
+def get_products_by_shop(shop_name):
+    return get_products_by_shop_name(shop_name)
+
+def get_wilayas():
+    return get_wilayas_from_db()
+
+def send_telegram_by_token(token, chat_id, message):
+    return send_telegram_alert_by_token(token, chat_id, message)
+
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
