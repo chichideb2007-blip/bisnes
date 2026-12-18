@@ -75,21 +75,29 @@
                 <div style="font-size: 14px; color: #666; margin-top: 5px;">السعر: <strong>{{ course.price }} DA</strong></div>
             </div>
 
-            <!-- معلومات الدفع البريدي (CCP / BaridiMob) -->
+            <!-- معلومات الدفع البريدي (CCP / BaridiMob) من قاعدة البيانات -->
+            {% if payment_ccp or payment_key or payment_holder %}
             <div class="payment-box" dir="rtl">
                 <div class="payment-title">معلومات الدفع (CCP / BaridiMob)</div>
+                {% if payment_ccp %}
                 <div class="payment-line">
-                    <span>رقم الحساب: <strong id="ccp_account">{{ payment_ccp or '007999990012345678' }}</strong></span>
-                    <button type="button" class="copy-btn" onclick="copyText('ccp_account')">نسخ الرقم</button>
+                    <span>رقم الحساب: <strong id="ccp_account">{{ payment_ccp }}</strong></span>
+                    <button type="button" class="copy-btn" onclick="copyText('ccp_account', this)">نسخ الرقم</button>
                 </div>
+                {% endif %}
+                {% if payment_key %}
                 <div class="payment-line">
-                    <span>المفتاح (Clé): <strong id="ccp_key">{{ payment_key or '42' }}</strong></span>
-                    <button type="button" class="copy-btn" onclick="copyText('ccp_key')">نسخ المفتاح</button>
+                    <span>المفتاح (Clé): <strong id="ccp_key">{{ payment_key }}</strong></span>
+                    <button type="button" class="copy-btn" onclick="copyText('ccp_key', this)">نسخ المفتاح</button>
                 </div>
+                {% endif %}
+                {% if payment_holder %}
                 <div class="payment-line">
-                    <span>الاسم: <strong>{{ payment_holder or 'سهيلة' }}</strong></span>
+                    <span>الاسم: <strong>{{ payment_holder }}</strong></span>
                 </div>
+                {% endif %}
             </div>
+            {% endif %}
 
             <div class="form-group">
                 <label>الاسم الكامل:</label>
@@ -221,13 +229,33 @@
             document.getElementById('totalPriceText').innerText = total + ' DA';
         }
 
-        function copyText(elementId) {
+        function copyText(elementId, btn) {
             const el = document.getElementById(elementId);
             if (!el) return;
             const text = el.innerText.trim();
+
+            const done = () => {
+                if (!btn) return;
+                const oldText = btn.innerText;
+                btn.innerText = 'تم النسخ ✓';
+                setTimeout(() => { btn.innerText = oldText; }, 1500);
+            };
+
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).catch(() => {});
+                navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+            } else {
+                fallbackCopy(text, done);
             }
+        }
+
+        function fallbackCopy(text, done) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
         }
     </script>
 </body>
