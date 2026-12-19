@@ -393,6 +393,7 @@ def submit_souhila_order():
     full_name = f"{customer_name} {customer_last_name}".strip()
 
     phone = request.form.get('phone')
+    telegram_link = (request.form.get('telegram_link') or '').strip()
     country = request.form.get('country', 'algeria')
 
     baladiya = (
@@ -445,6 +446,7 @@ def submit_souhila_order():
     order_data = {
         "customer_name": full_name,
         "customer_phone": phone,
+        "telegram_link": telegram_link,
         "product_name": product_names_str[:450],
         "quantity": quantity_ordered,
         "total_price": total_price,
@@ -473,6 +475,7 @@ def submit_souhila_order():
                 f"🛒 طلبية جديدة (موقع سهيلة)!\n"
                 f"👤 الاسم: {full_name}\n"
                 f"📞 الهاتف: {phone}\n"
+                f"✈️ التليجرام: {telegram_link if telegram_link else 'غير محدد'}\n"
                 f"📦 الدورات/المنتجات: {product_names_str}\n"
                 f"🎨 اللون: {selected_color if selected_color else 'غير محدد'}\n"
                 f"👕 المقاس: {selected_size if selected_size else 'غير محدد'}\n"
