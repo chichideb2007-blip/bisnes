@@ -265,36 +265,50 @@ def admin():
             elif form_type == 'add_course':
                 title = (request.form.get('course_title') or '').strip()
                 desc = (request.form.get('course_desc') or '').strip()
-                raw_price = request.form.get('course_price', '0')
+                raw_price = (request.form.get('course_price') or '0').replace(',', '.').strip()
                 price = float(raw_price) if raw_price else 0.0
 
                 image_file = request.files.get('course_image')
                 image_url = ""
+                upload_warning = ""
 
                 if image_file and image_file.filename:
                     img_binary = image_file.read()
                     if len(img_binary) > 5 * 1024 * 1024:
                         msg = "حجم الصورة كبير جداً (الحد الأقصى 5MB)."
                     else:
-                        ext = os.path.splitext(image_file.filename)[1].lower() or ".jpg"
+                        ext = os.path.splitext(image_file.filename)[1].lower()
+                        if ext not in ['.jpg', '.jpeg', '.png', '.webp', '.gif']:
+                            ext = ".jpg"
                         path = f"courses/{int(time.time())}{ext}"
                         content_type = image_file.mimetype or "image/jpeg"
-                        supabase.storage.from_("products").upload(
-                            path,
-                            img_binary,
-                            {"content-type": content_type}
-                        )
-                        image_url = supabase.storage.from_("products").get_public_url(path)
+                        try:
+                            supabase.storage.from_("products").upload(
+                                path,
+                                img_binary,
+                                {"content-type": content_type, "x-upsert": "true"}
+                            )
+                            pub = supabase.storage.from_("products").get_public_url(path)
+                            if isinstance(pub, dict):
+                                image_url = pub.get("publicUrl") or pub.get("public_url") or ""
+                            else:
+                                image_url = str(pub or "")
+                        except Exception as storage_err:
+                            print("course image upload error:", storage_err)
+                            upload_warning = f" (تنبيه: لم تُرفع الصورة: {storage_err})"
 
                 if not msg:
-                    supabase.table('souhila_courses').insert({
+                    res_ins = supabase.table('souhila_courses').insert({
                         'title': title,
                         'description': desc,
                         'price': price,
                         'image': image_url,
                         'company_code': 'souhila'
                     }).execute()
-                    msg = "تمت إضافة الدورة بنجاح!"
+                    if res_ins.data:
+                        msg = "تمت إضافة الدورة بنجاح!" + upload_warning
+                    else:
+                        msg = "لم يتم حفظ الدورة (تحققي من صلاحيات RLS على جدول souhila_courses)."
 
             elif form_type == 'delete_course':
                 course_id = request.form.get('course_id')
