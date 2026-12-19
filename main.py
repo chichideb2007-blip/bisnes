@@ -263,28 +263,38 @@ def admin():
                 msg = "تم حفظ التعديلات بنجاح!"
 
             elif form_type == 'add_course':
-                title = request.form.get('course_title')
-                desc = request.form.get('course_desc')
+                title = (request.form.get('course_title') or '').strip()
+                desc = (request.form.get('course_desc') or '').strip()
                 raw_price = request.form.get('course_price', '0')
                 price = float(raw_price) if raw_price else 0.0
 
                 image_file = request.files.get('course_image')
                 image_url = ""
 
-                if image_file and image_file.filename != '':
+                if image_file and image_file.filename:
                     img_binary = image_file.read()
-                    encoded_img = base64.b64encode(img_binary).decode('utf-8')
-                    image_url = f"data:{image_file.content_type};base64,{encoded_img}"
+                    if len(img_binary) > 5 * 1024 * 1024:
+                        msg = "حجم الصورة كبير جداً (الحد الأقصى 5MB)."
+                    else:
+                        ext = os.path.splitext(image_file.filename)[1].lower() or ".jpg"
+                        path = f"courses/{int(time.time())}{ext}"
+                        content_type = image_file.mimetype or "image/jpeg"
+                        supabase.storage.from_("products").upload(
+                            path,
+                            img_binary,
+                            {"content-type": content_type}
+                        )
+                        image_url = supabase.storage.from_("products").get_public_url(path)
 
-                supabase.table('souhila_courses').insert({
-                    'title': title,
-                    'description': desc,
-                    'price': price,
-                    'image': image_url,
-                    'company_code': 'souhila'
-                }).execute()
-
-                msg = "formation ajoutée avec succès !"
+                if not msg:
+                    supabase.table('souhila_courses').insert({
+                        'title': title,
+                        'description': desc,
+                        'price': price,
+                        'image': image_url,
+                        'company_code': 'souhila'
+                    }).execute()
+                    msg = "تمت إضافة الدورة بنجاح!"
 
             elif form_type == 'delete_course':
                 course_id = request.form.get('course_id')
@@ -307,6 +317,14 @@ def admin():
     rates = get_souhila_wilayas_from_db()
 
     return render_template('admin.html', settings=settings, courses=courses, orders=orders, rates=rates, msg=msg)
+
+@app.route('/delete_souhila_order/<int:order_id>', methods=['POST'])
+def delete_souhila_order(order_id):
+    try:
+        supabase.table("orders_souhila").delete().eq("id", order_id).execute()
+    except Exception as e:
+        print("error deleting souhila order:", e)
+    return redirect(url_for('admin'))
 
 @app.route('/update_souhila_delivery_price', methods=['POST'])
 def update_souhila_delivery_price():
