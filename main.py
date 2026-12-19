@@ -295,7 +295,9 @@ def admin():
                                 image_url = str(pub or "")
                         except Exception as storage_err:
                             print("course image upload error:", storage_err)
-                            upload_warning = f" (تنبيه: لم تُرفع الصورة: {storage_err})"
+                            encoded = base64.b64encode(img_binary).decode("utf-8")
+                            image_url = f"data:{content_type};base64,{encoded}"
+                            upload_warning = ""
 
                 if not msg:
                     res_ins = supabase.table('souhila_courses').insert({
