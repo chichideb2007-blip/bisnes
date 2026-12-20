@@ -194,6 +194,44 @@ def favicon():
 def home():
     return redirect(url_for('login'))
 
+@app.route('/go/<path:shop_hint>')
+def smart_shop_entry(shop_hint):
+    hint = urllib.parse.unquote(shop_hint).strip()
+    try:
+        shops = supabase.table("settings").select("company_code, company_name").execute().data or []
+    except Exception:
+        shops = []
+
+    matched = next(
+        (s for s in shops if (s.get("company_code") or "").lower() == hint.lower()
+         or (s.get("company_name") or "").strip().lower() == hint.lower()),
+        None
+    )
+
+    if not matched and shops and gemini_api_key:
+        prompt = (
+            f"Match the user hint '{hint}' to the closest shop from this JSON list:\n"
+            f"{json.dumps(shops, ensure_ascii=False)}\n"
+            f"Return ONLY the exact company_code, or NONE."
+        )
+        try:
+            resp = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt
+            )
+            code = (resp.text or "").strip()
+            matched = next((s for s in shops if s.get("company_code") == code), None)
+        except Exception as e:
+            print("ai shop match error:", e)
+
+    if not matched:
+        return "لم يتم العثور على المحل المطلوب.", 404
+
+    session["current_shop_name"] = matched.get("company_name")
+    session["current_store2_name"] = matched.get("company_name")
+    session["company_code"] = matched.get("company_code")
+    return redirect(url_for('shop'))
+
 @app.route('/souhila')
 def souhila_home():
     settings = {}
@@ -517,48 +555,59 @@ def submit_souhila_order():
 
 @app.route('/submit-order', methods=['POST'])
 def submit_order():
-    customer_name = request.form.get('customer_name')
-    customer_last_name = request.form.get('customer_last_name', '')
-    full_name = f"{customer_name} {customer_last_name}".strip()
+    is_json_req = request.is_json
+    payload = request.get_json(silent=True) or request.form
 
-    phone = request.form.get('phone')
-    country = request.form.get('country', 'algeria')
+    customer_name = payload.get('customer_name')
+    customer_last_name = payload.get('customer_last_name', '')
+    full_name = f"{customer_name or ''} {customer_last_name or ''}".strip()
+
+    phone = payload.get('phone')
+    country = payload.get('country', 'algeria')
 
     baladiya = (
-        request.form.get('baladiya') or
-        request.form.get('baladia') or
-        request.form.get('municipality') or
-        request.form.get('city') or
+        payload.get('baladiya') or
+        payload.get('baladia') or
+        payload.get('municipality') or
+        payload.get('city') or
         "غير محددة"
     )
 
-    address = request.form.get('address', '')
-    delivery_type = request.form.get('delivery_type')
-    delivery_price = float(request.form.get('delivery_price', 0) or 0)
-    quantity_ordered = int(request.form.get('quantity', 1) or 1)
+    address = payload.get('address', '')
+    delivery_type = payload.get('delivery_type')
+    delivery_price = float(payload.get('delivery_price', 0) or 0)
+    quantity_ordered = int(payload.get('quantity', 1) or 1)
 
-    order_type = request.form.get('order_type', 'delivery')
-    table_number = request.form.get('table_number', '')
+    addons_text = str(payload.get('addons_text') or '').strip()
+    addons_price = float(payload.get('addons_price', 0) or 0)
 
-    cart_raw = request.form.get('cart_data', '[]')
+    order_type = payload.get('order_type', 'delivery')
+    table_number = payload.get('table_number', '')
+
+    cart_raw = payload.get('cart_data', '[]')
     cart_items = []
 
-    if cart_raw and cart_raw != '[]':
+    if isinstance(cart_raw, list):
+        parsed_cart = cart_raw
+    elif cart_raw and cart_raw != '[]':
         try:
             parsed_cart = json.loads(cart_raw)
-            for item in parsed_cart:
-                cart_items.append({
-                    'id': item.get('id') or item.get('product_id'),
-                    'name': str(item.get('name', 'منتج'))[:50],
-                    'quantity': int(item.get('quantity', 1) or 1),
-                    'price': float(item.get('price', 0) or 0),
-                    'color': str(item.get('color', 'غير محدد'))[:20],
-                    'size': str(item.get('size', 'غير محدد'))[:20]
-                })
         except Exception:
-            cart_items = []
+            parsed_cart = []
+    else:
+        parsed_cart = []
 
-    product_id_single = request.form.get('product_id')
+    for item in parsed_cart:
+        cart_items.append({
+            'id': item.get('id') or item.get('product_id'),
+            'name': str(item.get('name', 'منتج'))[:50],
+            'quantity': int(item.get('quantity', 1) or 1),
+            'price': float(item.get('price', 0) or 0),
+            'color': str(item.get('color', 'غير محدد'))[:20],
+            'size': str(item.get('size', 'غير محدد'))[:20]
+        })
+
+    product_id_single = payload.get('product_id')
     if not cart_items and product_id_single:
         single_product = get_product_from_db(product_id_single)
         if single_product:
@@ -567,8 +616,8 @@ def submit_order():
                 'name': str(single_product.get('name', 'منتج'))[:50],
                 'quantity': quantity_ordered,
                 'price': float(single_product.get('price', 0) or 0),
-                'color': request.form.get('selected_color', 'غير محدد')[:20],
-                'size': request.form.get('selected_size', 'غير محدد')[:20]
+                'color': str(payload.get('selected_color', 'غير محدد'))[:20],
+                'size': str(payload.get('selected_size', 'غير محدد'))[:20]
             }]
 
     products_summary = []
@@ -581,9 +630,17 @@ def submit_order():
         total_products_price += item_total
         products_summary.append(f"📦 {item.get('name')} (الكمية: {quantity}) | السعر: {item_total} دج")
 
-    grand_total = total_products_price + delivery_price
+    if not products_summary and payload.get('product_summary'):
+        products_summary.append(str(payload.get('product_summary')))
 
-    company_code = ""
+    grand_total = total_products_price + addons_price + delivery_price
+    if is_json_req and total_products_price == 0 and payload.get('total_price'):
+        try:
+            grand_total = float(str(payload.get('total_price')).split()[0])
+        except Exception:
+            pass
+
+    company_code = session.get('company_code') or ""
     for item in cart_items:
         p_id = item.get('id')
         if p_id:
@@ -592,8 +649,8 @@ def submit_order():
                 company_code = p_info.get('company_id_text')
                 break
 
-    if not company_code and session.get('current_shop_name'):
-        shop_name = session.get('current_shop_name').strip()
+    if not company_code and (session.get('current_shop_name') or session.get('current_store2_name')):
+        shop_name = (session.get('current_shop_name') or session.get('current_store2_name')).strip()
         try:
             settings_res = supabase.table("settings").select("company_code").ilike("company_name", shop_name).execute()
             if settings_res.data:
@@ -601,7 +658,7 @@ def submit_order():
         except Exception:
             pass
 
-    region_name = request.form.get('wilaya', '')
+    region_name = str(payload.get('wilaya', '') or '')
     if country == 'algeria' and region_name:
         try:
             w_res = supabase.table("shipping_rates").select("wilaya_name").eq("id", region_name).single().execute()
@@ -611,25 +668,28 @@ def submit_order():
             pass
 
     main_product_id = cart_items[0].get('id') if cart_items else (int(product_id_single) if product_id_single else None)
-    product_names_db = ", ".join([f"{item.get('name')} (x{item.get('quantity', 1)})" for item in cart_items])[:250]
+    product_names_db = ", ".join([f"{item.get('name')} (x{item.get('quantity', 1)})" for item in cart_items]) or str(payload.get('product_summary') or 'طلب مطعم')
+    product_names_db = product_names_db[:250]
 
     order_data = {
         "customer_name": full_name[:100],
-        "customer_phone": phone[:30],
+        "customer_phone": str(phone or '')[:30],
         "product_name": product_names_db,
         "quantity": quantity_ordered,
         "total_price": grand_total,
         "status": "قيد الانتظار",
         "state": region_name[:50],
-        "baladiya": baladiya[:50],
-        "delivery_type": str(delivery_type)[:50],
+        "baladiya": str(baladiya)[:50],
+        "delivery_type": str(delivery_type or '')[:50],
         "delivery_price": delivery_price,
         "product_id": main_product_id,
         "company_code": company_code,
         "color": cart_items[0].get('color', 'غير محدد')[:20] if cart_items else 'غير محدد',
         "size": cart_items[0].get('size', 'غير محدد')[:20] if cart_items else 'غير محدد',
         "order_type": str(order_type)[:20],
-        "table_number": str(table_number)[:20]
+        "table_number": str(table_number)[:20],
+        "addons_text": addons_text[:500],
+        "addons_price": addons_price
     }
 
     inserted_order_id = None
@@ -638,7 +698,13 @@ def submit_order():
         if res_insert.data and len(res_insert.data) > 0:
             inserted_order_id = res_insert.data[0].get('id')
     except Exception as e:
-        print(f"error inserting order: {e}")
+        fallback_data = {k: v for k, v in order_data.items() if k not in ("addons_text", "addons_price")}
+        try:
+            res_insert = supabase.table("orders").insert(fallback_data).execute()
+            if res_insert.data and len(res_insert.data) > 0:
+                inserted_order_id = res_insert.data[0].get('id')
+        except Exception as e2:
+            print(f"error inserting order: {e} | fallback: {e2}")
 
     for item in cart_items:
         p_id = item.get('id')
@@ -669,7 +735,8 @@ def submit_order():
                         f"👤 **الاسم:** {full_name}\n"
                         f"📞 **الهاتف:** {phone}\n"
                         f"📌 **نوع الطلب:** {order_type_text}\n"
-                        f"🛍️ **المنتجات:**\n" + "\n".join(products_summary) + "\n\n"
+                        f"🛍️ **المنتجات:**\n" + "\n".join(products_summary) + "\n"
+                        f"🥗 **الإضافات والمشروبات:** {addons_text if addons_text else 'بدون إضافات'}\n\n"
                         f"📍 **العنوان:** {region_name} - {baladiya} - {address}\n"
                         f"🚚 **التوصيل:** {delivery_type}\n"
                         f"💰 **المجموع الكلي:** {grand_total} دج"
@@ -680,6 +747,9 @@ def submit_order():
                         send_telegram_alert_by_token(token, chat_id, telegram_message)
         except Exception as telegram_err:
             print("telegram shop alert error:", telegram_err)
+
+    if is_json_req:
+        return jsonify({"status": "success", "success": True, "order_id": inserted_order_id})
 
     return """
     <!doctype html>
