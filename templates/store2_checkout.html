@@ -17,7 +17,9 @@
         .addons-box { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
         .addons-title { font-size: 15px; font-weight: 700; color: #1f2937; margin-bottom: 10px; }
         .addon-chip { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
-        .addon-chip input { margin: 0; cursor: pointer; }
+        .addon-chip input[type="checkbox"] { margin: 0; cursor: pointer; }
+        .drink-row { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+        .drink-price-input { width: 85px; padding: 4px 6px; font-size: 13px; text-align: center; }
 
         .goog-te-banner-frame.skiptranslate { display: none !important; }
         body { top: 0px !important; }
@@ -79,19 +81,19 @@
                     <div class="row g-2">
                         <div class="col-4">
                             <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="صلصة حارة" data-price="0" onchange="updateAddons()">
+                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="صلصة حارة" onchange="updateAddons()">
                                 <span>صلصة حارة</span>
                             </label>
                         </div>
                         <div class="col-4">
                             <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="مايوناز" data-price="0" onchange="updateAddons()">
+                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="مايوناز" onchange="updateAddons()">
                                 <span>مايوناز</span>
                             </label>
                         </div>
                         <div class="col-4">
                             <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="كيتشوب" data-price="0" onchange="updateAddons()">
+                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="كيتشوب" onchange="updateAddons()">
                                 <span>كيتشوب</span>
                             </label>
                         </div>
@@ -99,55 +101,79 @@
                 </div>
 
                 <div class="mb-3">
-                    <div class="addons-title">🥤 المشروبات</div>
+                    <div class="addons-title">🥤 المشروبات (اكتبي السعر الذي تريدينه)</div>
                     <div class="row g-2">
                         <div class="col-6">
-                            <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="الماء" data-price="50" onchange="updateAddons()">
-                                <span>الماء <small class="text-muted">(+50 دج)</small></span>
-                            </label>
+                            <div class="drink-row">
+                                <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="drink-check" data-name="الماء" onchange="updateAddons()">
+                                    <span>الماء</span>
+                                </label>
+                                <input type="number" min="0" step="any" class="form-control drink-price-input" placeholder="السعر" oninput="updateAddons()">
+                            </div>
                         </div>
                         <div class="col-6">
-                            <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="حمود بوعلام" data-price="100" onchange="updateAddons()">
-                                <span>حمود بوعلام <small class="text-muted">(+100 دج)</small></span>
-                            </label>
+                            <div class="drink-row">
+                                <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="drink-check" data-name="حمود بوعلام" onchange="updateAddons()">
+                                    <span>حمود بوعلام</span>
+                                </label>
+                                <input type="number" min="0" step="any" class="form-control drink-price-input" placeholder="السعر" oninput="updateAddons()">
+                            </div>
                         </div>
                         <div class="col-6">
-                            <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="سيليكتو" data-price="100" onchange="updateAddons()">
-                                <span>سيليكتو <small class="text-muted">(+100 دج)</small></span>
-                            </label>
+                            <div class="drink-row">
+                                <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="drink-check" data-name="سيليكتو" onchange="updateAddons()">
+                                    <span>سيليكتو</span>
+                                </label>
+                                <input type="number" min="0" step="any" class="form-control drink-price-input" placeholder="السعر" oninput="updateAddons()">
+                            </div>
                         </div>
                         <div class="col-6">
-                            <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="سليم" data-price="100" onchange="updateAddons()">
-                                <span>سليم <small class="text-muted">(+100 دج)</small></span>
-                            </label>
+                            <div class="drink-row">
+                                <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="drink-check" data-name="سليم" onchange="updateAddons()">
+                                    <span>سليم</span>
+                                </label>
+                                <input type="number" min="0" step="any" class="form-control drink-price-input" placeholder="السعر" oninput="updateAddons()">
+                            </div>
                         </div>
                         <div class="col-6">
-                            <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="إيفري" data-price="100" onchange="updateAddons()">
-                                <span>إيفري <small class="text-muted">(+100 دج)</small></span>
-                            </label>
+                            <div class="drink-row">
+                                <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="drink-check" data-name="إيفري" onchange="updateAddons()">
+                                    <span>إيفري</span>
+                                </label>
+                                <input type="number" min="0" step="any" class="form-control drink-price-input" placeholder="السعر" oninput="updateAddons()">
+                            </div>
                         </div>
                         <div class="col-6">
-                            <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="نغاوس" data-price="100" onchange="updateAddons()">
-                                <span>نغاوس <small class="text-muted">(+100 دج)</small></span>
-                            </label>
+                            <div class="drink-row">
+                                <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="drink-check" data-name="نغاوس" onchange="updateAddons()">
+                                    <span>نغاوس</span>
+                                </label>
+                                <input type="number" min="0" step="any" class="form-control drink-price-input" placeholder="السعر" oninput="updateAddons()">
+                            </div>
                         </div>
                         <div class="col-6">
-                            <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="رامي" data-price="100" onchange="updateAddons()">
-                                <span>رامي <small class="text-muted">(+100 دج)</small></span>
-                            </label>
+                            <div class="drink-row">
+                                <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="drink-check" data-name="رامي" onchange="updateAddons()">
+                                    <span>رامي</span>
+                                </label>
+                                <input type="number" min="0" step="any" class="form-control drink-price-input" placeholder="السعر" oninput="updateAddons()">
+                            </div>
                         </div>
                         <div class="col-6">
-                            <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="تيزي" data-price="100" onchange="updateAddons()">
-                                <span>تيزي <small class="text-muted">(+100 دج)</small></span>
-                            </label>
+                            <div class="drink-row">
+                                <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="drink-check" data-name="تيزي" onchange="updateAddons()">
+                                    <span>تيزي</span>
+                                </label>
+                                <input type="number" min="0" step="any" class="form-control drink-price-input" placeholder="السعر" oninput="updateAddons()">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -157,19 +183,19 @@
                     <div class="row g-2">
                         <div class="col-4">
                             <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="شلادة" data-price="0" onchange="updateAddons()">
+                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="شلادة" onchange="updateAddons()">
                                 <span>شلادة</span>
                             </label>
                         </div>
                         <div class="col-4">
                             <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="بصل" data-price="0" onchange="updateAddons()">
+                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="بصل" onchange="updateAddons()">
                                 <span>بصل</span>
                             </label>
                         </div>
                         <div class="col-4">
                             <label class="addon-chip">
-                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="طوماطيش" data-price="0" onchange="updateAddons()">
+                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="طوماطيش" onchange="updateAddons()">
                                 <span>طوماطيش</span>
                             </label>
                         </div>
@@ -338,21 +364,27 @@ function googleTranslateElementInit() {
     });
 
     function updateAddons() {
-        const checked = document.querySelectorAll('.addon-check:checked');
         const sauces = [];
         const drinks = [];
         const extras = [];
         let total = 0;
 
-        checked.forEach(el => {
+        document.querySelectorAll('.addon-check:checked').forEach(el => {
             const group = el.dataset.group;
             const name = el.dataset.name;
-            const price = parseFloat(el.dataset.price || 0);
-            total += price;
-
             if (group === 'الصلصة') sauces.push(name);
-            else if (group === 'مشروب') drinks.push(price > 0 ? `${name} (+${price} دج)` : name);
             else if (group === 'إضافات') extras.push(name);
+        });
+
+        document.querySelectorAll('.drink-row').forEach(row => {
+            const checkbox = row.querySelector('.drink-check');
+            const priceInput = row.querySelector('.drink-price-input');
+            if (checkbox && checkbox.checked) {
+                const name = checkbox.dataset.name;
+                const price = parseFloat(priceInput ? priceInput.value : 0) || 0;
+                total += price;
+                drinks.push(price > 0 ? `${name} (${price} دج)` : name);
+            }
         });
 
         const parts = [];
