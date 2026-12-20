@@ -14,6 +14,11 @@
         .btn-confirm { background-color: #d97706; color: white; padding: 12px; font-weight: bold; border: none; border-radius: 8px; flex-grow: 1; cursor: pointer; }
         .btn-back { background-color: #6c757d; color: white; padding: 12px; font-weight: bold; border: none; border-radius: 8px; text-decoration: none; text-align: center; display: inline-block; }
 
+        .addons-box { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+        .addons-title { font-size: 15px; font-weight: 700; color: #1f2937; margin-bottom: 10px; }
+        .addon-chip { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+        .addon-chip input { margin: 0; cursor: pointer; }
+
         .goog-te-banner-frame.skiptranslate { display: none !important; }
         body { top: 0px !important; }
         .goog-te-combo {
@@ -48,6 +53,8 @@
         <form id="checkout-form" onsubmit="submitOrder(event)">
             <input type="hidden" name="order_type" id="order_type_input" value="delivery">
             <input type="hidden" name="table_number" id="table_number_input_hidden" value="">
+            <input type="hidden" name="addons_text" id="addons_text_input" value="">
+            <input type="hidden" name="addons_price" id="addons_price_input" value="0">
 
             <div class="row">
                 <div class="col-md-6 mb-3">
@@ -63,6 +70,113 @@
             <div class="mb-3">
                 <label class="form-label">رقم الهاتف</label>
                 <input type="tel" id="customer-phone" name="phone" class="form-control" required placeholder="0XXXXXXXXX">
+            </div>
+
+            <!-- تخصيص السوندويتش والمشروبات -->
+            <div class="addons-box">
+                <div class="mb-3">
+                    <div class="addons-title">🌶️ الصلصات</div>
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="صلصة حارة" data-price="0" onchange="updateAddons()">
+                                <span>صلصة حارة</span>
+                            </label>
+                        </div>
+                        <div class="col-4">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="مايوناز" data-price="0" onchange="updateAddons()">
+                                <span>مايوناز</span>
+                            </label>
+                        </div>
+                        <div class="col-4">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="الصلصة" data-name="كيتشوب" data-price="0" onchange="updateAddons()">
+                                <span>كيتشوب</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="addons-title">🥤 المشروبات</div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="الماء" data-price="50" onchange="updateAddons()">
+                                <span>الماء <small class="text-muted">(+50 دج)</small></span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="حمود بوعلام" data-price="100" onchange="updateAddons()">
+                                <span>حمود بوعلام <small class="text-muted">(+100 دج)</small></span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="سيليكتو" data-price="100" onchange="updateAddons()">
+                                <span>سيليكتو <small class="text-muted">(+100 دج)</small></span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="سليم" data-price="100" onchange="updateAddons()">
+                                <span>سليم <small class="text-muted">(+100 دج)</small></span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="إيفري" data-price="100" onchange="updateAddons()">
+                                <span>إيفري <small class="text-muted">(+100 دج)</small></span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="نغاوس" data-price="100" onchange="updateAddons()">
+                                <span>نغاوس <small class="text-muted">(+100 دج)</small></span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="رامي" data-price="100" onchange="updateAddons()">
+                                <span>رامي <small class="text-muted">(+100 دج)</small></span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="مشروب" data-name="تيزي" data-price="100" onchange="updateAddons()">
+                                <span>تيزي <small class="text-muted">(+100 دج)</small></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="addons-title">🥗 إضافات داخل السوندويتش</div>
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="شلادة" data-price="0" onchange="updateAddons()">
+                                <span>شلادة</span>
+                            </label>
+                        </div>
+                        <div class="col-4">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="بصل" data-price="0" onchange="updateAddons()">
+                                <span>بصل</span>
+                            </label>
+                        </div>
+                        <div class="col-4">
+                            <label class="addon-chip">
+                                <input type="checkbox" class="addon-check" data-group="إضافات" data-name="طوماطيش" data-price="0" onchange="updateAddons()">
+                                <span>طوماطيش</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="addons_summary" class="mt-3 small text-secondary fw-semibold"></div>
             </div>
 
             <div id="delivery_sections_wrapper">
@@ -126,6 +240,7 @@
 
             <div class="price-box">
                 <h5>إجمالي سعر الوجبات: <span id="products_total_display">0</span> دج</h5>
+                <h5>سعر الإضافات والمشروبات: <span id="addons_total_display">0</span> دج</h5>
                 <div id="shipping_box">
                     <h5>سعر التوصيل: <span id="shipping_display">0</span> دج</h5>
                 </div>
@@ -153,6 +268,8 @@ function googleTranslateElementInit() {
 
 <script>
     let cartTotalBase = 0;
+    let addonsTotalBase = 0;
+    let addonsSummaryText = '';
     let isDineIn = false;
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -217,8 +334,44 @@ function googleTranslateElementInit() {
             if(summaryContainer) summaryContainer.innerHTML = "سلة وجبات فارغة!";
             cartTotalBase = 0;
         }
-        calculateTotal();
+        updateAddons();
     });
+
+    function updateAddons() {
+        const checked = document.querySelectorAll('.addon-check:checked');
+        const sauces = [];
+        const drinks = [];
+        const extras = [];
+        let total = 0;
+
+        checked.forEach(el => {
+            const group = el.dataset.group;
+            const name = el.dataset.name;
+            const price = parseFloat(el.dataset.price || 0);
+            total += price;
+
+            if (group === 'الصلصة') sauces.push(name);
+            else if (group === 'مشروب') drinks.push(price > 0 ? `${name} (+${price} دج)` : name);
+            else if (group === 'إضافات') extras.push(name);
+        });
+
+        const parts = [];
+        if (sauces.length) parts.push('الصلصة: ' + sauces.join('، '));
+        if (drinks.length) parts.push('المشروبات: ' + drinks.join('، '));
+        if (extras.length) parts.push('الإضافات: ' + extras.join('، '));
+
+        addonsSummaryText = parts.join(' | ');
+        addonsTotalBase = total;
+
+        document.getElementById('addons_text_input').value = addonsSummaryText;
+        document.getElementById('addons_price_input').value = addonsTotalBase;
+        const summaryEl = document.getElementById('addons_summary');
+        if (summaryEl) {
+            summaryEl.innerText = addonsSummaryText ? 'المختار: ' + addonsSummaryText : '';
+        }
+
+        calculateTotal();
+    }
 
     function toggleCountryFields() {
         const country = document.getElementById('country').value;
@@ -260,6 +413,7 @@ function googleTranslateElementInit() {
 
     function calculateTotal() {
         const productsTotalDisplay = document.getElementById('products_total_display');
+        const addonsTotalDisplay = document.getElementById('addons_total_display');
         const shippingDisplay = document.getElementById('shipping_display');
         const totalDisplay = document.getElementById('total-price');
         const deliveryPriceInput = document.getElementById('delivery_price_input');
@@ -287,17 +441,20 @@ function googleTranslateElementInit() {
             }
         }
         
-        let finalTotal = cartTotalBase + shippingPrice;
+        let finalTotal = cartTotalBase + addonsTotalBase + shippingPrice;
 
         if(productsTotalDisplay) productsTotalDisplay.innerText = cartTotalBase;
+        if(addonsTotalDisplay) addonsTotalDisplay.innerText = addonsTotalBase;
         if(shippingDisplay) shippingDisplay.innerText = shippingPrice;
         if(totalDisplay) totalDisplay.innerText = finalTotal;
         if(deliveryPriceInput) deliveryPriceInput.value = shippingPrice;
     }
 
-    // دالة إرسال الطلبية بالطريقة المختصرة والنظيفة لمنع أخطاء الـ Payload
     function submitOrder(event) {
-        event.preventDefault(); // منع الإرسال العادي للصفحة
+        event.preventDefault();
+
+        const baseSummary = document.getElementById('cart_items_summary').innerText;
+        const fullSummary = addonsSummaryText ? `${baseSummary} | ${addonsSummaryText}` : baseSummary;
 
         const orderData = {
             customer_name: document.getElementById('customer-name').value + ' ' + document.getElementById('customer-last-name').value,
@@ -305,7 +462,9 @@ function googleTranslateElementInit() {
             wilaya: document.getElementById('wilaya-select').value,
             baladiya: document.getElementById('baladiya_input').value,
             delivery_type: document.getElementById('delivery-type').value,
-            product_summary: document.getElementById('cart_items_summary').innerText,
+            product_summary: fullSummary,
+            addons_text: addonsSummaryText,
+            addons_price: addonsTotalBase,
             total_price: document.getElementById('total-price').innerText,
             order_type: document.getElementById('order_type_input').value,
             table_number: document.getElementById('table_number_input_hidden').value
@@ -323,7 +482,7 @@ function googleTranslateElementInit() {
             if(data.success || data.status === 'success') {
                 alert('تم تأكيد طلبيتك بنجاح!');
                 localStorage.removeItem('store2_cart');
-                window.location.href = '/store2'; // العودة لصفحة المتجر أو القائمة
+                window.location.href = '/store2';
             } else {
                 alert('حدث خطأ، يرجى المحاولة مرة أخرى.');
             }
