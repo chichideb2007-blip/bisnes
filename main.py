@@ -230,7 +230,42 @@ def smart_shop_entry(shop_hint):
     session["current_shop_name"] = matched.get("company_name")
     session["current_store2_name"] = matched.get("company_name")
     session["company_code"] = matched.get("company_code")
+
+    table_num = (request.args.get("table") or "").strip()
+    if table_num:
+        session["table_number"] = table_num
+
     return redirect(url_for('shop'))
+
+@app.route('/qr-tables')
+@login_required
+def qr_tables():
+    company_code = session.get('company_code')
+    shop_name = company_code
+
+    try:
+        res = supabase.table("settings").select("company_name").eq("company_code", company_code).execute()
+        if res.data and res.data[0].get("company_name"):
+            shop_name = res.data[0]["company_name"]
+    except Exception:
+        pass
+
+    base_url = request.host_url.rstrip('/')
+    tables = []
+    for num in range(1, 41):
+        encoded_shop = urllib.parse.quote(str(shop_name).strip())
+        target_url = f"{base_url}/go/{encoded_shop}?table={num}"
+        qr_img_url = (
+            "https://api.qrserver.com/v1/create-qr-code/"
+            f"?size=220x220&data={urllib.parse.quote(target_url, safe='')}"
+        )
+        tables.append({
+            "number": num,
+            "url": target_url,
+            "qr_url": qr_img_url
+        })
+
+    return render_template('qr_tables.html', shop_name=shop_name, tables=tables)
 
 @app.route('/souhila')
 def souhila_home():
